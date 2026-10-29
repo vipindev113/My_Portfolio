@@ -90,6 +90,13 @@ class _ContactInfo extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _ContactRow(
+            icon: FontAwesomeIcons.phone,
+            label: 'Phone',
+            value: PortfolioData.phone,
+            onTap: () => _launch('tel:${PortfolioData.phone.replaceAll(' ', '')}'),
+          ),
+          const SizedBox(height: 16),
+          _ContactRow(
             icon: FontAwesomeIcons.locationDot,
             label: 'Location',
             value: PortfolioData.location,

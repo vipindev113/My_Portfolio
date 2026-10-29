@@ -79,6 +79,10 @@ class _AboutText extends StatelessWidget {
                 label: PortfolioData.email,
               ),
               _InfoChip(
+                icon: FontAwesomeIcons.phone,
+                label: PortfolioData.phone,
+              ),
+              _InfoChip(
                 icon: FontAwesomeIcons.locationDot,
                 label: PortfolioData.location,
               ),

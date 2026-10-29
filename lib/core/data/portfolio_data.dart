@@ -5,6 +5,7 @@ class PortfolioData {
   static const String tagline =
       'Flutter · Node.js · Python · AI-Driven Development';
   static const String email = 'vipindev113@gmail.com';
+  static const String phone = '+91 8848445122';
   static const String location = 'Kollam, Kerala, India';
   static const String linkedIn =
       'https://www.linkedin.com/in/vipindev-p-aa990a195';
@@ -12,20 +13,20 @@ class PortfolioData {
 
   // ── Summary ───────────────────────────────────────────────────────────────
   static const String summary =
-      'Results-driven Full-Stack Developer with 2+ years of specialized experience '
-      'in Flutter, Dart, and Node.js, building cross-platform mobile, web, and '
-      'desktop applications with backend integrations. Overall, 4+ years of software '
+      'Results-driven Flutter Developer with 2.5 years of specialized experience '
+      'in Flutter, Dart, and Node.js, building and publishing cross-platform mobile '
+      'and web applications using Provider, Riverpod, and MVVM architecture. Overall, 4 years of software '
       'development experience, with hands-on expertise in integrating AI '
       'services such as Gemini AI and Sarvam AI into applications. Experienced '
       'in AI-assisted development using tools such as Claude Code and Cursor '
       'for architecture planning, implementation, debugging, and '
       'problem-solving. A quick learner who adapts rapidly to new '
-      'technologies and collaborates effectively in Agile teams.';
+      'technologies and collaborates effectively in Agile/Scrum teams.';
 
   // Short intro used on the hero section.
   static const String heroIntro =
-  'Full-Stack Developer with 2+ years of specialized experience in Flutter '
-  'and Node.js, and 4+ years of overall software development experience. '
+  'Flutter Developer with 2.5 years of specialized experience in Flutter '
+  'and Node.js, and 4 years of overall software development experience. '
   'I build cross-platform mobile, web, and desktop applications, along with '
   'the Node.js backends and REST APIs behind them. I integrate AI services '
   'like Gemini and Sarvam AI and have hands-on experience in AI-assisted '
@@ -43,7 +44,7 @@ class PortfolioData {
 
   // ── Stats ─────────────────────────────────────────────────────────────────
   static const List<Map<String, String>> stats = [
-    {'value': '2+', 'label': 'Mobile App Experience'},
+    {'value': '2.5', 'label': 'Years Flutter Experience'},
     {'value': '5+', 'label': 'Projects'},
     {'value': '4', 'label': 'Platforms'},
     {'value': '20+', 'label': 'Technologies'},
@@ -58,14 +59,14 @@ class PortfolioData {
       'period': 'May 2024 – Present',
       'current': true,
       'responsibilities': [
-        'Developed and maintained cross-platform applications for 3 platforms (Android, iOS, and Web) from a single Flutter codebase, implementing efficient state management and responsive user interfaces.',
+        'Developed and maintained cross-platform applications for 3 platforms (Android, iOS, and Web) using a single Flutter codebase, following MVVM architecture with Provider and Riverpod for state management, Node.js backend integrations, and responsive user interfaces.',
         'Published and released the application across all three platforms: Android, iOS, and Web.',
-        'Engineered AI-powered voice features by integrating 2 AI platforms (Sarvam AI and Gemini AI), delivering 3 capabilities: multilingual speech recognition, AI-driven translation, and intelligent form auto-filling for hands-free, voice-operated workflows.',
-        'Built backend services and REST APIs, and integrated third-party services: Google Sign-In, OTP authentication, Google Maps, Flutter Map, marker clustering, Firebase, and AWS S3.',
-        'Optimized application performance using asynchronous programming (async/await), Dart isolates for heavy background processing, and efficient state management.',
-        'Designed intuitive, high-performance interfaces following Material Design principles, using Claude Design and Google Stitch for rapid UI prototyping.',
-        'Collaborated with cross-functional team members in an Agile workflow, applying Git branching strategies and participating in code reviews.',
-        'Leveraged AI-assisted development tools (Claude Code, Cursor AI, Gemini, Google Stitch, Claude Design) to accelerate software architecture, implementation, debugging, refactoring, and technical documentation.',
+        'Developed AI-powered voice assistant features using Sarvam AI and Google Gemini, enabling multilingual speech recognition, translation, automatic screen navigation, and intelligent form auto-filling through a graph-based navigation system.',
+        'Developed and managed Node.js backend services and REST APIs, including API design, request/response handling, authentication, database integration, error handling, and backend maintenance.',
+        'Integrated RESTful APIs and third-party SDKs into Flutter applications, including Google Sign-In, OTP authentication, Google Maps, Flutter Map, marker clustering, Firebase, and AWS S3.',
+        'Optimized application performance using asynchronous programming (async/await), Dart isolates for heavy background processing, and efficient state management with Provider and Riverpod.',
+        'Collaborated with UI/UX designers to translate Figma designs into intuitive, high-performance interfaces following Material Design principles, and used Claude Design and Google Stitch for rapid UI prototyping.',
+        'Leveraged AI-assisted development tools (Claude Code, Cursor AI, Google Stitch, Claude Design) to accelerate software architecture, implementation, debugging, refactoring, and technical documentation.',
       ],
     },
     {
@@ -106,12 +107,17 @@ class PortfolioData {
       'icon': 'mobile',
       'skills': [
         'Flutter',
-        'Flutter Web',
+        'Flutter (Android, iOS, Web, Desktop)',
         'Ionic',
         'Material Design',
         'Responsive UI',
         'HTML & CSS',
       ],
+    },
+    {
+      'category': 'State Management & Architecture',
+      'icon': 'tools',
+      'skills': ['Provider', 'Riverpod', 'MVVM Architecture'],
     },
     {
       'category': 'Backend',
