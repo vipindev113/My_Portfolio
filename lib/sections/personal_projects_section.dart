@@ -302,26 +302,12 @@ class _Phone extends StatelessWidget {
       cursor: SystemMouseCursors.zoomIn,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
+        // Screenshots already include a device frame on a transparent
+        // background, so they are drawn as-is.
+        child: SizedBox(
           width: width,
           height: width / _shotAspect,
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A1D29),
-            borderRadius: BorderRadius.circular(width * 0.15),
-            border: Border.all(color: AppColors.cardBorderStrong),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.5),
-                blurRadius: 30,
-                offset: const Offset(0, 20),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(width * 0.15 - 5),
-            child: Image.asset(image, fit: BoxFit.cover, cacheWidth: 480),
-          ),
+          child: Image.asset(image, fit: BoxFit.contain, cacheWidth: 480),
         ),
       ),
     );
@@ -342,7 +328,7 @@ class _PhoneFanState extends State<_PhoneFan> {
 
   @override
   Widget build(BuildContext context) {
-    const phoneW = 170.0;
+    const phoneW = 180.0;
     const phoneH = phoneW / _shotAspect;
     const stageW = 480.0;
     const stageH = phoneH + 48;

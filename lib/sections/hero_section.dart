@@ -392,7 +392,7 @@ class _HeroVisualState extends State<_HeroVisual>
               if (widget.showChips) ...[
                 Positioned(
                   left: 0,
-                  top: boxH * 0.10,
+                  top: boxH * 0.06,
                   child: const _FloatingChip(
                     icon: Icons.flutter_dash,
                     title: 'Flutter',
@@ -402,7 +402,7 @@ class _HeroVisualState extends State<_HeroVisual>
                 ),
                 Positioned(
                   right: 0,
-                  top: boxH * 0.46,
+                  top: boxH * 0.30,
                   child: const _FloatingChip(
                     icon: FontAwesomeIcons.nodeJs,
                     title: 'Node.js',
@@ -411,13 +411,23 @@ class _HeroVisualState extends State<_HeroVisual>
                   ),
                 ),
                 Positioned(
-                  left: boxW * 0.06,
-                  bottom: boxH * 0.02,
+                  left: 0,
+                  top: boxH * 0.58,
                   child: const _FloatingChip(
                     icon: FontAwesomeIcons.wandMagicSparkles,
                     title: 'AI Integration',
-                    subtitle: 'Gemini · Sarvam AI',
+                    subtitle: 'Google AI · Sarvam AI · Claude Design',
                     index: 2,
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: boxH * 0.02,
+                  child: const _FloatingChip(
+                    icon: FontAwesomeIcons.robot,
+                    title: 'AI-Driven Development',
+                    subtitle: 'Claude Code · Cursor AI · Gemini',
+                    index: 3,
                   ),
                 ),
               ],

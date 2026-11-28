@@ -313,8 +313,8 @@ class PortfolioData {
       'github': 'https://github.com/vipindev331/acadplex',
       'screenshotLabel': 'AcadPlex App Screenshots',
       'images': [
-        'assets/images/acadplex/acadplex_1.png',
         'assets/images/acadplex/acadplex_2.png',
+        'assets/images/acadplex/acadplex_1.png',
         'assets/images/acadplex/acadplex_3.png',
       ],
       'screenshots':
@@ -335,12 +335,50 @@ class PortfolioData {
       'github': 'https://github.com/vipindev331/nxtcust-pos',
       'screenshotLabel': 'NxtCust POS App Screenshots',
       'images': [
-        'assets/images/nxtcust/nxtcust_1.png',
         'assets/images/nxtcust/nxtcust_2.png',
+        'assets/images/nxtcust/nxtcust_1.png',
         'assets/images/nxtcust/nxtcust_3.png',
       ],
       'screenshots':
           'https://drive.google.com/drive/folders/1uwYml_XZuYlr7_QxvyneNe6h-wkElznp?usp=sharing',
+    },
+    {
+      'name': 'Product Explorer',
+      'subtitle': 'Product Catalogue App',
+      'tech': ['Flutter', 'Dart', 'Provider', 'REST API', 'Shared Preferences'],
+      'description':
+          'A Flutter app for browsing products, searching the catalogue and viewing product details, specifications and reviews.',
+      'points': [
+        'Product list with search and pagination.',
+        'Works offline by showing the last loaded data when there is no internet.',
+        'Clean layered architecture with Provider, covered by unit and widget tests.',
+      ],
+      'github': 'https://github.com/vipindev331/product-explorer',
+      'images': [
+        'assets/images/product_explorer/product_explorer_2.png',
+        'assets/images/product_explorer/product_explorer_1.png',
+        'assets/images/product_explorer/product_explorer_3.png',
+      ],
+      'screenshots': '',
+    },
+    {
+      'name': 'REBS HRMS',
+      'subtitle': 'Employee Attendance & Leave App',
+      'tech': ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Geolocator'],
+      'description':
+          'A Flutter app for employees to check in and out, view their attendance and apply for leave.',
+      'points': [
+        'GPS-based check-in that only works within the office area.',
+        'Works offline: check-ins are saved on the phone and synced automatically when the internet returns.',
+        'Leave requests with validation, built with Riverpod and covered by tests.',
+      ],
+      'github': 'https://github.com/vipindev331/REBS-HRMS',
+      'images': [
+        'assets/images/hrms/hrms_1.png',
+        'assets/images/hrms/hrms_2.png',
+        'assets/images/hrms/hrms_3.png',
+      ],
+      'screenshots': '',
     },
   ];
 
