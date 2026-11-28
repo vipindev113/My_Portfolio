@@ -187,7 +187,10 @@ class _HeroContent extends StatelessWidget {
           alignment: wrapAlign,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('FIND ME ON', style: AppTextStyles.label.copyWith(fontSize: 11)),
+            Text(
+              'FIND ME ON',
+              style: AppTextStyles.label.copyWith(fontSize: 11),
+            ),
             Container(width: 28, height: 1, color: AppColors.cardBorderStrong),
             SocialIconButton(
               icon: FontAwesomeIcons.github,
@@ -404,20 +407,20 @@ class _HeroVisualState extends State<_HeroVisual>
                   right: 0,
                   top: boxH * 0.30,
                   child: const _FloatingChip(
-                    icon: FontAwesomeIcons.nodeJs,
-                    title: 'Node.js',
-                    subtitle: 'REST APIs',
-                    index: 1,
+                    icon: FontAwesomeIcons.wandMagicSparkles,
+                    title: 'AI Integration',
+                    subtitle: 'Google AI · Sarvam AI',
+                    index: 2,
                   ),
                 ),
                 Positioned(
                   left: 0,
                   top: boxH * 0.58,
                   child: const _FloatingChip(
-                    icon: FontAwesomeIcons.wandMagicSparkles,
-                    title: 'AI Integration',
-                    subtitle: 'Google AI · Sarvam AI · Claude Design',
-                    index: 2,
+                    icon: FontAwesomeIcons.nodeJs,
+                    title: 'Node.js',
+                    subtitle: 'REST APIs',
+                    index: 1,
                   ),
                 ),
                 Positioned(
@@ -426,7 +429,7 @@ class _HeroVisualState extends State<_HeroVisual>
                   child: const _FloatingChip(
                     icon: FontAwesomeIcons.robot,
                     title: 'AI-Driven Development',
-                    subtitle: 'Claude Code · Cursor AI · Gemini',
+                    subtitle: 'Claude Code · Cursor AI · Claude Design',
                     index: 3,
                   ),
                 ),
@@ -436,7 +439,12 @@ class _HeroVisualState extends State<_HeroVisual>
         )
         .animate()
         .fadeIn(delay: 450.ms, duration: 900.ms)
-        .scaleXY(begin: 0.88, end: 1, curve: Curves.easeOutBack, duration: 1000.ms);
+        .scaleXY(
+          begin: 0.88,
+          end: 1,
+          curve: Curves.easeOutBack,
+          duration: 1000.ms,
+        );
   }
 }
 
