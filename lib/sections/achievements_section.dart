@@ -4,270 +4,172 @@ import '../core/constants/app_colors.dart';
 import '../core/constants/app_text_styles.dart';
 import '../core/data/portfolio_data.dart';
 import '../widgets/animated_fade_slide.dart';
+import '../widgets/hover_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_title.dart';
+import '../widgets/ui_kit.dart';
 
 class AchievementsSection extends StatelessWidget {
   const AchievementsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveLayout.isMobile(context);
+    final education = _Group(
+      title: 'Education',
+      icon: FontAwesomeIcons.graduationCap,
+      children: [
+        for (final e in PortfolioData.education)
+          _Entry(
+            icon: FontAwesomeIcons.graduationCap,
+            title: e['degree']!,
+            subtitle: e['institution']!,
+            tags: [
+              TagPill(label: e['year']!, color: AppColors.textSecondary),
+              TagPill(label: 'Score ${e['score']}', color: AppColors.success),
+            ],
+          ),
+      ],
+    );
 
-    return Container(
-      width: double.infinity,
-      color: AppColors.background,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : 120,
-        vertical: 100,
-      ),
+    final achievements = _Group(
+      title: 'Certifications & Roles',
+      icon: FontAwesomeIcons.award,
+      children: [
+        for (final a in PortfolioData.achievements)
+          _Entry(
+            icon: a['icon'] == 'certificate'
+                ? FontAwesomeIcons.certificate
+                : FontAwesomeIcons.trophy,
+            color: AppColors.accentSecondary,
+            title: a['title']!,
+            subtitle: a['org']!,
+            tags: [TagPill(label: a['year']!, color: AppColors.textSecondary)],
+          ),
+      ],
+    );
+
+    return SectionContainer(
+      color: AppColors.backgroundAlt,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionTitle(
-            label: '06. Achievements',
-            title: 'Certifications & Milestones',
+            label: '06 — Background',
+            title: 'Education & Achievements',
           ),
-          _EducationRow(isMobile: isMobile),
-          const SizedBox(height: 48),
-          const SectionTitle(label: '', title: 'Awards & Recognition'),
-          _AchievementsRow(isMobile: isMobile),
+          LayoutBuilder(
+            builder: (context, c) => c.maxWidth >= 800
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: education),
+                      const SizedBox(width: 24),
+                      Expanded(child: achievements),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      education,
+                      const SizedBox(height: 40),
+                      achievements,
+                    ],
+                  ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _EducationRow extends StatelessWidget {
-  final bool isMobile;
-  const _EducationRow({required this.isMobile});
+class _Group extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
+
+  const _Group({
+    required this.title,
+    required this.icon,
+    required this.children,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 20,
-      runSpacing: 20,
-      children: List.generate(PortfolioData.education.length, (i) {
-        return AnimatedFadeSlide(
-          key: Key('edu-$i'),
-          delay: Duration(milliseconds: 100 * i),
-          child: SizedBox(
-            width: isMobile ? double.infinity : 380,
-            height: 180,
-            child: _EducationCard(data: PortfolioData.education[i]),
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class _EducationCard extends StatefulWidget {
-  final Map<String, String> data;
-  const _EducationCard({required this.data});
-
-  @override
-  State<_EducationCard> createState() => _EducationCardState();
-}
-
-class _EducationCardState extends State<_EducationCard> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.all(24),
-        clipBehavior: Clip.hardEdge,
-        decoration: BoxDecoration(
-          color: _hovered ? AppColors.surfaceAlt : AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _hovered ? AppColors.accent : AppColors.cardBorder,
-          ),
-        ),
-        child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const FaIcon(
-                FontAwesomeIcons.graduationCap,
-                color: AppColors.accent,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.data['degree']!,
-                    style: AppTextStyles.cardTitle.copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.data['institution']!,
-                    style: AppTextStyles.cardSubtitle.copyWith(fontSize: 13),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        widget.data['year']!,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          widget.data['score']!,
-                          style: AppTextStyles.label.copyWith(
-                            color: AppColors.success,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+            FaIcon(icon, size: 13, color: AppColors.accentSecondary),
+            const SizedBox(width: 10),
+            Text(
+              title.toUpperCase(),
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 20),
+        for (var i = 0; i < children.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: AnimatedFadeSlide(
+              delay: Duration(milliseconds: 120 * i),
+              child: children[i],
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _AchievementsRow extends StatelessWidget {
-  final bool isMobile;
-  const _AchievementsRow({required this.isMobile});
+class _Entry extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final List<Widget> tags;
+
+  const _Entry({
+    required this.icon,
+    this.color = AppColors.accent,
+    required this.title,
+    required this.subtitle,
+    required this.tags,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 20,
-      runSpacing: 20,
-      children: List.generate(PortfolioData.achievements.length, (i) {
-        return AnimatedFadeSlide(
-          key: Key('ach-$i'),
-          delay: Duration(milliseconds: 150 * i),
-          child: SizedBox(
-            width: isMobile ? double.infinity : 380,
-            height: 180,
-            child: _AchievementCard(data: PortfolioData.achievements[i]),
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class _AchievementCard extends StatefulWidget {
-  final Map<String, String> data;
-  const _AchievementCard({required this.data});
-
-  @override
-  State<_AchievementCard> createState() => _AchievementCardState();
-}
-
-class _AchievementCardState extends State<_AchievementCard> {
-  bool _hovered = false;
-
-  IconData _iconFor(String key) {
-    switch (key) {
-      case 'certificate':
-        return FontAwesomeIcons.certificate;
-      case 'award':
-        return FontAwesomeIcons.trophy;
-      default:
-        return FontAwesomeIcons.star;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.all(24),
-        clipBehavior: Clip.hardEdge,
-        decoration: BoxDecoration(
-          color: _hovered ? AppColors.surfaceAlt : AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _hovered ? AppColors.accentSecondary : AppColors.cardBorder,
-          ),
-          boxShadow: _hovered
-              ? [
-                  BoxShadow(
-                    color: AppColors.accentSecondary.withValues(alpha: 0.12),
-                    blurRadius: 20,
+    return HoverCard(
+      padding: const EdgeInsets.all(24),
+      lift: 4,
+      glowColor: color,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconBox(icon: icon, color: color, size: 48),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.cardTitle.copyWith(fontSize: 16.5),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textMuted,
                   ),
-                ]
-              : [],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.accentSecondary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: FaIcon(
-                _iconFor(widget.data['icon']!),
-                color: AppColors.accentSecondary,
-                size: 20,
-              ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, children: tags),
+              ],
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.data['title']!,
-                    style: AppTextStyles.cardTitle.copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.data['org']!,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.data['year']!,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.accentSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

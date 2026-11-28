@@ -15,9 +15,9 @@ class PortfolioData {
   static const String summary =
       'Results-driven Flutter Developer with 2.5 years of specialized experience '
       'in Flutter, Dart, and Node.js, building and publishing cross-platform mobile '
-      'and web applications using Provider, Riverpod, and MVVM architecture. Overall, 4 years of software '
+      'and web applications using Provider, Riverpod. Overall, 4 years of software '
       'development experience, with hands-on expertise in integrating AI '
-      'services such as Gemini AI and Sarvam AI into applications. Experienced '
+      'services such as Google AI services and Sarvam AI into applications. Experienced '
       'in AI-assisted development using tools such as Claude Code and Cursor '
       'for architecture planning, implementation, debugging, and '
       'problem-solving. A quick learner who adapts rapidly to new '
@@ -36,9 +36,10 @@ class PortfolioData {
 
   // Roles cycled through the animated hero tagline.
   static const List<String> heroRoles = [
-    'Full-Stack Developer',
+    'Mobile & Web App Developer',
+    'AI Integration Developer',
     'Flutter Developer',
-    'Node.js Developer',
+    'Full-Stack Developer',
     'AI-Driven Developer',
   ];
 
@@ -59,7 +60,7 @@ class PortfolioData {
       'period': 'May 2024 – Present',
       'current': true,
       'responsibilities': [
-        'Developed and maintained cross-platform applications for 3 platforms (Android, iOS, and Web) using a single Flutter codebase, following MVVM architecture with Provider and Riverpod for state management, Node.js backend integrations, and responsive user interfaces.',
+        'Developed and maintained cross-platform applications for 3 platforms (Android, iOS, and Web) using a single Flutter codebase, following clean architecture with Provider and Riverpod for state management, Node.js backend integrations, and responsive user interfaces.',
         'Published and released the application across all three platforms: Android, iOS, and Web.',
         'Developed AI-powered voice assistant features using Sarvam AI and Google Gemini, enabling multilingual speech recognition, translation, automatic screen navigation, and intelligent form auto-filling through a graph-based navigation system.',
         'Developed and managed Node.js backend services and REST APIs, including API design, request/response handling, authentication, database integration, error handling, and backend maintenance.',
@@ -117,7 +118,7 @@ class PortfolioData {
     {
       'category': 'State Management & Architecture',
       'icon': 'tools',
-      'skills': ['Provider', 'Riverpod', 'MVVM Architecture'],
+      'skills': ['Provider', 'Riverpod', 'Clean Architecture'],
     },
     {
       'category': 'Backend',

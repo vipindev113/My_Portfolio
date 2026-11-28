@@ -23,7 +23,7 @@
   <meta name="keywords" content="Flutter, Dart, Node.js, Python, Django, Mobile Development, Software Developer, Full-Stack, AI-Driven Development, Portfolio">
   <meta property="og:title" content="Vipindev P — Full-Stack Developer">
   <meta property="og:description" content="Full-Stack Developer with 2.4+ years building cross-platform mobile and web applications with Flutter, Node.js, and AI-driven development workflows.">
-  <meta name="theme-color" content="#080D1A">
+  <meta name="theme-color" content="#07080D">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -36,8 +36,35 @@
 
   <title>Vipindev P — Full-Stack Developer</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #07080D; }
+    #loading {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 30% 30%, rgba(139,92,246,.18), transparent 60%), #07080D;
+      transition: opacity .4s ease;
+    }
+    #loading .mark {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, #8B5CF6, #22D3EE);
+      display: flex; align-items: center; justify-content: center;
+      font: 800 20px/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff;
+      box-shadow: 0 0 40px rgba(139,92,246,.5);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.88); opacity: .7; } }
+    @media (prefers-reduced-motion: reduce) { #loading .mark { animation: none; } }
+  </style>
 </head>
 <body>
+  <div id="loading" aria-label="Loading"><div class="mark">VP</div></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('loading');
+      if (!el) return;
+      el.style.opacity = '0';
+      setTimeout(function () { el.remove(); }, 400);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 <script type="module">

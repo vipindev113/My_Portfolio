@@ -1,121 +1,134 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_text_styles.dart';
 import '../core/data/portfolio_data.dart';
 import '../widgets/animated_fade_slide.dart';
+import '../widgets/app_button.dart';
+import '../widgets/hover_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_title.dart';
+import '../widgets/ui_kit.dart';
 
-// ── EmailJS credentials — fill these in after creating your EmailJS account ──
+// ── EmailJS credentials ──────────────────────────────────────────────────────
 // https://www.emailjs.com → Services, Templates, Account → Public Key
-const _kEmailJsServiceId  = 'service_7pt2jkd';
+const _kEmailJsServiceId = 'service_7pt2jkd';
 const _kEmailJsTemplateId = 'template_3nd1t7n';
-const _kEmailJsPublicKey  = 'OGIMeEOdE9zFgR_iK';
+const _kEmailJsPublicKey = 'OGIMeEOdE9zFgR_iK';
 
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveLayout.isMobile(context);
-
-    return Container(
-      width: double.infinity,
-      color: AppColors.surface,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : 120,
-        vertical: 100,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionTitle(label: '07. Contact', title: "Let's Connect"),
-          isMobile
-              ? _MobileContact()
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: _ContactInfo()),
-                    const SizedBox(width: 80),
-                    Expanded(child: _ContactForm()),
+    return Stack(
+      children: [
+        // Ambient glow behind the section.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0.6, 0.2),
+                  radius: 0.9,
+                  colors: [
+                    AppColors.accent.withValues(alpha: 0.10),
+                    AppColors.background.withValues(alpha: 0),
                   ],
                 ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MobileContact extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _ContactInfo(),
-        const SizedBox(height: 48),
-        _ContactForm(),
+              ),
+            ),
+          ),
+        ),
+        SectionContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionTitle(
+                label: '07 — Contact',
+                title: "Let's Connect",
+                subtitle:
+                    "I'm currently open to new opportunities. Whether you have "
+                    'a project in mind or just want to say hi — my inbox is '
+                    'always open!',
+              ),
+              LayoutBuilder(
+                builder: (context, c) => c.maxWidth >= 900
+                    ? const Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 5, child: _ContactInfo()),
+                          SizedBox(width: 48),
+                          Expanded(flex: 6, child: _ContactForm()),
+                        ],
+                      )
+                    : const Column(
+                        children: [
+                          _ContactInfo(),
+                          SizedBox(height: 40),
+                          _ContactForm(),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
 class _ContactInfo extends StatelessWidget {
-  Future<void> _launch(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) launchUrl(uri);
-  }
+  const _ContactInfo();
 
   @override
   Widget build(BuildContext context) {
     return AnimatedFadeSlide(
-      key: const Key('contact-info'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "I'm currently open to new opportunities. "
-            "Whether you have a project in mind or just want to say hi — my inbox is always open!",
-            style: AppTextStyles.body,
-          ),
-          const SizedBox(height: 32),
-          _ContactRow(
+          _ContactTile(
             icon: FontAwesomeIcons.envelope,
             label: 'Email',
             value: PortfolioData.email,
-            onTap: () => _launch('mailto:${PortfolioData.email}'),
+            onTap: () => openUrl('mailto:${PortfolioData.email}'),
           ),
-          const SizedBox(height: 16),
-          _ContactRow(
+          const SizedBox(height: 14),
+          _ContactTile(
             icon: FontAwesomeIcons.phone,
             label: 'Phone',
             value: PortfolioData.phone,
-            onTap: () => _launch('tel:${PortfolioData.phone.replaceAll(' ', '')}'),
+            onTap: () =>
+                openUrl('tel:${PortfolioData.phone.replaceAll(' ', '')}'),
           ),
-          const SizedBox(height: 16),
-          _ContactRow(
+          const SizedBox(height: 14),
+          const _ContactTile(
             icon: FontAwesomeIcons.locationDot,
             label: 'Location',
             value: PortfolioData.location,
           ),
-          const SizedBox(height: 40),
-          // Social buttons
+          const SizedBox(height: 28),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
-              _SocialButton(
-                icon: FontAwesomeIcons.linkedin,
+              AppButton(
                 label: 'LinkedIn',
-                url: PortfolioData.linkedIn,
+                leadingIcon: FontAwesomeIcons.linkedinIn,
+                filled: false,
+                compact: true,
+                onTap: () => openUrl(PortfolioData.linkedIn),
               ),
-              _SocialButton(
-                icon: FontAwesomeIcons.github,
+              AppButton(
                 label: 'GitHub',
-                url: PortfolioData.github,
+                leadingIcon: FontAwesomeIcons.github,
+                filled: false,
+                compact: true,
+                onTap: () => openUrl(PortfolioData.github),
               ),
             ],
           ),
@@ -125,13 +138,13 @@ class _ContactInfo extends StatelessWidget {
   }
 }
 
-class _ContactRow extends StatelessWidget {
+class _ContactTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
   final VoidCallback? onTap;
 
-  const _ContactRow({
+  const _ContactTile({
     required this.icon,
     required this.label,
     required this.value,
@@ -140,100 +153,46 @@ class _ContactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return HoverCard(
+      padding: const EdgeInsets.all(20),
+      radius: 18,
+      lift: 3,
       onTap: onTap,
-      child: Row(
+      builder: (context, hovered) => Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+          IconBox(icon: icon, size: 46),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: AppTextStyles.label.copyWith(fontSize: 11),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: GoogleFonts.inter(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
             ),
-            child: FaIcon(icon, size: 16, color: AppColors.accent),
           ),
-          const SizedBox(width: 14),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: AppTextStyles.label.copyWith(fontSize: 10),
+          if (onTap != null)
+            AnimatedSlide(
+              offset: hovered ? const Offset(0.15, -0.15) : Offset.zero,
+              duration: const Duration(milliseconds: 250),
+              child: Icon(
+                Icons.arrow_outward_rounded,
+                size: 18,
+                color: hovered ? AppColors.textPrimary : AppColors.textMuted,
               ),
-              Text(
-                value,
-                style: AppTextStyles.body.copyWith(
-                  color: onTap != null
-                      ? AppColors.accent
-                      : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
+            ),
         ],
-      ),
-    );
-  }
-}
-
-class _SocialButton extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final String url;
-  const _SocialButton({
-    required this.icon,
-    required this.label,
-    required this.url,
-  });
-
-  @override
-  State<_SocialButton> createState() => _SocialButtonState();
-}
-
-class _SocialButtonState extends State<_SocialButton> {
-  bool _hovered = false;
-
-  Future<void> _launch() async {
-    final uri = Uri.parse(widget.url);
-    if (await canLaunchUrl(uri)) launchUrl(uri);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: _launch,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: BoxDecoration(
-            color: _hovered
-                ? AppColors.accent.withValues(alpha: 0.15)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FaIcon(
-                widget.icon,
-                size: 16,
-                color: _hovered ? AppColors.accent : AppColors.textSecondary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                widget.label,
-                style: AppTextStyles.body.copyWith(
-                  color: _hovered ? AppColors.accent : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -242,6 +201,8 @@ class _SocialButtonState extends State<_SocialButton> {
 // ── Contact form ──────────────────────────────────────────────────────────────
 
 class _ContactForm extends StatefulWidget {
+  const _ContactForm();
+
   @override
   State<_ContactForm> createState() => _ContactFormState();
 }
@@ -265,135 +226,162 @@ class _ContactFormState extends State<_ContactForm> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() { _sending = true; _errorMessage = null; });
+    setState(() {
+      _sending = true;
+      _errorMessage = null;
+    });
 
     try {
       final response = await http.post(
         Uri.parse('https://api.emailjs.com/api/v1.0/email/send'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
-          'service_id':  _kEmailJsServiceId,
+          'service_id': _kEmailJsServiceId,
           'template_id': _kEmailJsTemplateId,
-          'user_id':     _kEmailJsPublicKey,
+          'user_id': _kEmailJsPublicKey,
           'template_params': {
-            'title':   'Portfolio message from ${_nameCtrl.text.trim()}',
-            'name':    _nameCtrl.text.trim(),
+            'title': 'Portfolio message from ${_nameCtrl.text.trim()}',
+            'name': _nameCtrl.text.trim(),
             'message': _messageCtrl.text.trim(),
-            'email':   _emailCtrl.text.trim(),
+            'email': _emailCtrl.text.trim(),
           },
         }),
       );
+      if (!mounted) return;
 
       if (response.statusCode == 200) {
-        setState(() { _submitted = true; _sending = false; });
+        setState(() {
+          _submitted = true;
+          _sending = false;
+        });
       } else {
         setState(() {
           _sending = false;
-          _errorMessage = 'Failed to send (${response.statusCode}). Please try again.';
+          _errorMessage =
+              'Failed to send (${response.statusCode}). Please try again.';
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _sending = false;
-        _errorMessage = 'Network error. Please check your connection and try again.';
+        _errorMessage =
+            'Network error. Please check your connection and try again.';
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveLayout.isMobile(context);
+
     return AnimatedFadeSlide(
-      key: const Key('contact-form'),
-      delay: const Duration(milliseconds: 200),
-      child: Container(
-        padding: const EdgeInsets.all(32),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.cardBorder),
+      delay: const Duration(milliseconds: 150),
+      child: HoverCard(
+        lift: 0,
+        radius: 24,
+        padding: EdgeInsets.all(isMobile ? 22 : 36),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 450),
+          switchInCurve: Curves.easeOutCubic,
+          transitionBuilder: (child, anim) => FadeTransition(
+            opacity: anim,
+            child: SizeTransition(sizeFactor: anim, child: child),
+          ),
+          child: _submitted
+              ? const _SuccessMessage()
+              : _buildForm(context),
         ),
-        child: _submitted
-            ? _SuccessMessage()
-            : _FormBody(
-                formKey: _formKey,
-                nameCtrl: _nameCtrl,
-                emailCtrl: _emailCtrl,
-                messageCtrl: _messageCtrl,
-                onSubmit: _submit,
-                sending: _sending,
-                errorMessage: _errorMessage,
-              ),
       ),
     );
   }
-}
 
-class _FormBody extends StatelessWidget {
-  final GlobalKey<FormState> formKey;
-  final TextEditingController nameCtrl;
-  final TextEditingController emailCtrl;
-  final TextEditingController messageCtrl;
-  final VoidCallback onSubmit;
-  final bool sending;
-  final String? errorMessage;
+  Widget _buildForm(BuildContext context) {
+    final name = _FormField(
+      controller: _nameCtrl,
+      label: 'Your name',
+      icon: Icons.person_outline_rounded,
+      enabled: !_sending,
+      validator: (v) =>
+          (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+    );
+    final email = _FormField(
+      controller: _emailCtrl,
+      label: 'Your email',
+      icon: Icons.alternate_email_rounded,
+      enabled: !_sending,
+      keyboardType: TextInputType.emailAddress,
+      validator: (v) {
+        if (v == null || v.trim().isEmpty) return 'Email is required';
+        if (!v.contains('@')) return 'Enter a valid email';
+        return null;
+      },
+    );
 
-  const _FormBody({
-    required this.formKey,
-    required this.nameCtrl,
-    required this.emailCtrl,
-    required this.messageCtrl,
-    required this.onSubmit,
-    required this.sending,
-    this.errorMessage,
-  });
-
-  @override
-  Widget build(BuildContext context) {
     return Form(
-      key: formKey,
+      key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Send a Message', style: AppTextStyles.cardTitle),
-          const SizedBox(height: 24),
-          _FormField(
-            controller: nameCtrl,
-            label: 'Your Name',
-            enabled: !sending,
-            validator: (v) =>
-                (v == null || v.isEmpty) ? 'Name is required' : null,
+          Text(
+            'Send a message',
+            style: AppTextStyles.cardTitle.copyWith(fontSize: 22),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            "Fill in the form and I'll get back to you.",
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 28),
+          LayoutBuilder(
+            builder: (context, c) => c.maxWidth >= 480
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: name),
+                      const SizedBox(width: 16),
+                      Expanded(child: email),
+                    ],
+                  )
+                : Column(children: [name, const SizedBox(height: 16), email]),
           ),
           const SizedBox(height: 16),
           _FormField(
-            controller: emailCtrl,
-            label: 'Your Email',
-            enabled: !sending,
-            validator: (v) {
-              if (v == null || v.isEmpty) return 'Email is required';
-              if (!v.contains('@')) return 'Enter a valid email';
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          _FormField(
-            controller: messageCtrl,
+            controller: _messageCtrl,
             label: 'Message',
-            maxLines: 5,
-            enabled: !sending,
+            maxLines: 6,
+            enabled: !_sending,
             validator: (v) =>
-                (v == null || v.isEmpty) ? 'Message is required' : null,
+                (v == null || v.trim().isEmpty) ? 'Message is required' : null,
           ),
-          if (errorMessage != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              errorMessage!,
-              style: AppTextStyles.bodySmall.copyWith(color: Colors.redAccent),
-            ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 16,
+                  color: AppColors.error,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _errorMessage!,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+              ],
+            ).animate().fadeIn(duration: 300.ms).shakeX(hz: 4, amount: 3),
           ],
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: _SubmitButton(onTap: onSubmit, sending: sending),
+          AppButton(
+            label: 'Send Message',
+            icon: Icons.send_rounded,
+            expand: true,
+            loading: _sending,
+            onTap: _submit,
           ),
         ],
       ),
@@ -404,17 +392,27 @@ class _FormBody extends StatelessWidget {
 class _FormField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
+  final IconData? icon;
   final int maxLines;
   final bool enabled;
+  final TextInputType? keyboardType;
   final String? Function(String?)? validator;
 
   const _FormField({
     required this.controller,
     required this.label,
+    this.icon,
     this.maxLines = 1,
     this.enabled = true,
+    this.keyboardType,
     this.validator,
   });
+
+  OutlineInputBorder _border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: color, width: width),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -423,97 +421,36 @@ class _FormField extends StatelessWidget {
       maxLines: maxLines,
       enabled: enabled,
       validator: validator,
-      style: AppTextStyles.body,
+      keyboardType: keyboardType,
+      cursorColor: AppColors.accentLight,
+      style: GoogleFonts.inter(fontSize: 15, color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: AppTextStyles.bodySmall,
+        alignLabelWithHint: maxLines > 1,
+        labelStyle: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+        floatingLabelStyle: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.accentLight,
+        ),
+        prefixIcon: icon == null
+            ? null
+            : Icon(icon, size: 18, color: AppColors.textMuted),
         filled: true,
-        fillColor: AppColors.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
+        fillColor: Colors.white.withValues(alpha: 0.03),
+        hoverColor: Colors.white.withValues(alpha: 0.05),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.red),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.red),
-        ),
-      ),
-    );
-  }
-}
-
-class _SubmitButton extends StatefulWidget {
-  final VoidCallback onTap;
-  final bool sending;
-  const _SubmitButton({required this.onTap, required this.sending});
-
-  @override
-  State<_SubmitButton> createState() => _SubmitButtonState();
-}
-
-class _SubmitButtonState extends State<_SubmitButton> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      cursor: widget.sending
-          ? SystemMouseCursors.basic
-          : SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.sending ? null : widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: widget.sending
-                  ? [AppColors.textMuted, AppColors.textMuted]
-                  : _hovered
-                      ? [AppColors.accentSecondary, AppColors.accent]
-                      : [AppColors.accent, AppColors.accent],
-            ),
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: _hovered && !widget.sending
-                ? [
-                    BoxShadow(
-                      color: AppColors.accent.withValues(alpha: 0.3),
-                      blurRadius: 20,
-                    ),
-                  ]
-                : [],
-          ),
-          child: Center(
-            child: widget.sending
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(
-                    'Send Message',
-                    style: AppTextStyles.buttonText.copyWith(
-                      color: AppColors.background,
-                    ),
-                  ),
-          ),
+        border: _border(AppColors.cardBorder),
+        enabledBorder: _border(AppColors.cardBorder),
+        disabledBorder: _border(AppColors.divider),
+        focusedBorder: _border(AppColors.accent, 1.5),
+        errorBorder: _border(AppColors.error.withValues(alpha: 0.7)),
+        focusedErrorBorder: _border(AppColors.error, 1.5),
+        errorStyle: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.error,
+          fontSize: 12,
+          height: 1.2,
         ),
       ),
     );
@@ -521,27 +458,54 @@ class _SubmitButtonState extends State<_SubmitButton> {
 }
 
 class _SuccessMessage extends StatelessWidget {
+  const _SuccessMessage();
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const SizedBox(height: 32),
-        const FaIcon(
-          FontAwesomeIcons.circleCheck,
-          color: AppColors.success,
-          size: 48,
+    return SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Column(
+          children: [
+            Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.success.withValues(alpha: 0.12),
+                    border: Border.all(
+                      color: AppColors.success.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    color: AppColors.success,
+                    size: 38,
+                  ),
+                )
+                .animate()
+                .scaleXY(
+                  begin: 0.4,
+                  end: 1,
+                  duration: 700.ms,
+                  curve: Curves.elasticOut,
+                )
+                .fadeIn(duration: 300.ms),
+            const SizedBox(height: 20),
+            Text(
+              'Message sent!',
+              style: AppTextStyles.cardTitle.copyWith(fontSize: 22),
+            ).animate().fadeIn(delay: 200.ms),
+            const SizedBox(height: 8),
+            Text(
+              "Thanks for reaching out. I'll get back to you soon!",
+              style: AppTextStyles.body,
+              textAlign: TextAlign.center,
+            ).animate().fadeIn(delay: 300.ms),
+          ],
         ),
-        const SizedBox(height: 16),
-        Text("Message sent!", style: AppTextStyles.cardTitle),
-        const SizedBox(height: 8),
-        Text(
-          "Thanks for reaching out. I'll get back to you soon!",
-          style: AppTextStyles.body,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 32),
-      ],
+      ),
     );
   }
 }

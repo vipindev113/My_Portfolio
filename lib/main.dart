@@ -16,16 +16,39 @@ class PortfolioApp extends StatelessWidget {
       title: 'Vipindev P — Software Engineer',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.light(
+        brightness: Brightness.dark,
+        colorScheme: const ColorScheme.dark(
           primary: AppColors.accent,
           secondary: AppColors.accentSecondary,
           surface: AppColors.surface,
+          error: AppColors.error,
         ),
         scaffoldBackgroundColor: AppColors.background,
-        textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),
-        inputDecorationTheme: const InputDecorationTheme(
-          labelStyle: TextStyle(color: AppColors.textSecondary),
+        textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: AppColors.accent,
+          selectionColor: AppColors.accent.withValues(alpha: 0.35),
         ),
+        scrollbarTheme: ScrollbarThemeData(
+          thumbColor: WidgetStatePropertyAll(
+            Colors.white.withValues(alpha: 0.18),
+          ),
+          thickness: const WidgetStatePropertyAll(6),
+          radius: const Radius.circular(8),
+        ),
+        tooltipTheme: TooltipThemeData(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.cardBorderStrong),
+          ),
+          textStyle: GoogleFonts.inter(
+            fontSize: 12,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
       ),
       home: const HomePage(),
     );

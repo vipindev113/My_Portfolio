@@ -1,378 +1,435 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_text_styles.dart';
 import '../core/data/portfolio_data.dart';
 import '../widgets/animated_fade_slide.dart';
+import '../widgets/app_button.dart';
+import '../widgets/hover_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_title.dart';
+import '../widgets/ui_kit.dart';
 
 class PersonalProjectsSection extends StatelessWidget {
   const PersonalProjectsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveLayout.isMobile(context);
     final projects = PortfolioData.personalProjects;
 
-    return Container(
-      width: double.infinity,
+    return SectionContainer(
       color: AppColors.background,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : 120,
-        vertical: 100,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionTitle(
-            label: '05. Personal Projects',
-            title: 'Things I\'ve Built',
+            label: '05 — Personal Projects',
+            title: "Things I've Built",
+            subtitle:
+                'Independent products I designed and engineered end to end.',
           ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (int i = 0; i < projects.length; i++) ...[
-                  AnimatedFadeSlide(
-                    key: Key('personal-proj-$i'),
-                    delay: Duration(milliseconds: 150 * i),
-                    child: _PersonalProjectCard(
-                      data: projects[i],
-                      isMobile: isMobile,
-                    ),
-                  ),
-                  if (i < projects.length - 1) const SizedBox(height: 32),
-                ],
-              ],
+          for (var i = 0; i < projects.length; i++)
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: i < projects.length - 1 ? 32 : 0,
+              ),
+              child: AnimatedFadeSlide(
+                child: _ShowcaseCard(
+                  data: projects[i],
+                  index: i,
+                  reversed: i.isOdd,
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _PersonalProjectCard extends StatefulWidget {
+class _ShowcaseCard extends StatelessWidget {
   final Map<String, dynamic> data;
-  final bool isMobile;
-  const _PersonalProjectCard({required this.data, required this.isMobile});
+  final int index;
+  final bool reversed;
 
-  @override
-  State<_PersonalProjectCard> createState() => _PersonalProjectCardState();
-}
-
-class _PersonalProjectCardState extends State<_PersonalProjectCard> {
-  bool _hovered = false;
-
-  Future<void> _launch(String url) async {
-    if (url.isEmpty) return;
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) launchUrl(uri);
-  }
+  const _ShowcaseCard({
+    required this.data,
+    required this.index,
+    required this.reversed,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final tech = widget.data['tech'] as List;
-    final points = widget.data['points'] as List;
-    final screenshots = widget.data['screenshots'] as String;
-    final screenshotLabel = widget.data['screenshotLabel'] as String;
-    final github = widget.data['github'] as String? ?? '';
-    final images = (widget.data['images'] as List?)?.cast<String>() ?? [];
+    final images = (data['images'] as List?)?.cast<String>() ?? const [];
+    final isMobile = ResponsiveLayout.isMobile(context);
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: EdgeInsets.all(widget.isMobile ? 22 : 32),
-        decoration: BoxDecoration(
-          color: _hovered ? AppColors.surfaceAlt : AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _hovered
-                ? AppColors.accent.withValues(alpha: 0.5)
-                : AppColors.cardBorder,
-          ),
-          boxShadow: _hovered
-              ? [
-                  BoxShadow(
-                    color: AppColors.accent.withValues(alpha: 0.08),
-                    blurRadius: 24,
-                  ),
-                ]
-              : [],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header: icon + name + subtitle
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const FaIcon(
-                    FontAwesomeIcons.folderOpen,
-                    color: AppColors.accent,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.data['name'] as String,
-                        style: AppTextStyles.cardTitle.copyWith(fontSize: 20),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        widget.data['subtitle'] as String,
-                        style: AppTextStyles.cardSubtitle,
-                      ),
-                    ],
-                  ),
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 920;
+        final info = _ProjectInfo(data: data, index: index);
+
+        Widget body;
+        if (wide && images.isNotEmpty) {
+          final visual = Expanded(
+            flex: 5,
+            child: _PhoneFan(images: images),
+          );
+          final text = Expanded(flex: 6, child: info);
+          body = Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: reversed
+                ? [visual, const SizedBox(width: 48), text]
+                : [text, const SizedBox(width: 48), visual],
+          );
+        } else {
+          body = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              info,
+              if (images.isNotEmpty) ...[
+                const SizedBox(height: 32),
+                _PhoneStrip(images: images),
               ],
-            ),
-            const SizedBox(height: 16),
-
-            // Tech stack chips
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: tech
-                  .map(
-                    (t) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.accent.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: AppColors.accent.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Text(
-                        t as String,
-                        style: AppTextStyles.label.copyWith(
-                          color: AppColors.accent,
-                          fontSize: 11,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 18),
-
-            // Intro description
-            Text(
-              widget.data['description'] as String,
-              style: AppTextStyles.body,
-            ),
-            const SizedBox(height: 18),
-
-            // Highlight bullets
-            ...points.map(
-              (p) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 7),
-                      child: Container(
-                        width: 5,
-                        height: 5,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.accent,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(p as String, style: AppTextStyles.bodySmall),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            if (images.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _ScreenshotGallery(images: images, isMobile: widget.isMobile),
-              const SizedBox(height: 20),
             ],
+          );
+        }
 
-            // Repository link
-            if (github.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _CardLink(
-                icon: FontAwesomeIcons.github,
-                label: github.replaceFirst('https://', ''),
-                onTap: () => _launch(github),
-              ),
-            ],
-
-            // Screenshots link
-            if (screenshotLabel.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _CardLink(
-                icon: FontAwesomeIcons.images,
-                label: 'Screenshots: $screenshotLabel',
-                onTap: screenshots.isEmpty ? null : () => _launch(screenshots),
-              ),
-            ],
-          ],
-        ),
-      ),
+        return HoverCard(
+          lift: 3,
+          radius: 28,
+          padding: EdgeInsets.all(wide ? 48 : (isMobile ? 22 : 32)),
+          child: body,
+        );
+      },
     );
   }
 }
 
-class _CardLink extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  const _CardLink({required this.icon, required this.label, this.onTap});
+class _ProjectInfo extends StatelessWidget {
+  final Map<String, dynamic> data;
+  final int index;
 
-  @override
-  State<_CardLink> createState() => _CardLinkState();
-}
-
-class _CardLinkState extends State<_CardLink> {
-  bool _hovered = false;
+  const _ProjectInfo({required this.data, required this.index});
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget.onTap != null;
-    final color = enabled
-        ? (_hovered ? AppColors.accent : AppColors.accentSecondary)
-        : AppColors.textMuted;
+    final tech = (data['tech'] as List).cast<String>();
+    final points = (data['points'] as List).cast<String>();
+    final github = data['github'] as String? ?? '';
+    final screenshots = data['screenshots'] as String? ?? '';
+    final isMobile = ResponsiveLayout.isMobile(context);
 
-    return MouseRegion(
-      cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FaIcon(widget.icon, size: 14, color: color),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                widget.label,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w500,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${(index + 1).toString().padLeft(2, '0')}  /  PERSONAL PROJECT',
+          style: AppTextStyles.mono.copyWith(fontSize: 12),
         ),
-      ),
+        const SizedBox(height: 14),
+        Text(
+          data['name'] as String,
+          style: AppTextStyles.display.copyWith(fontSize: isMobile ? 28 : 36),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          data['subtitle'] as String,
+          style: AppTextStyles.cardSubtitle.copyWith(fontSize: 16),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          data['description'] as String,
+          style: AppTextStyles.body.copyWith(fontSize: 15.5),
+        ),
+        const SizedBox(height: 20),
+        ExpandableBullets(items: points, initialCount: 3),
+        const SizedBox(height: 22),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [for (final t in tech) TagPill(label: t)],
+        ),
+        if (github.isNotEmpty || screenshots.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              if (github.isNotEmpty)
+                AppButton(
+                  label: 'View Code',
+                  leadingIcon: FontAwesomeIcons.github,
+                  icon: Icons.arrow_outward_rounded,
+                  compact: true,
+                  onTap: () => openUrl(github),
+                ),
+              if (screenshots.isNotEmpty)
+                AppButton(
+                  label: 'All Screenshots',
+                  leadingIcon: FontAwesomeIcons.images,
+                  filled: false,
+                  compact: true,
+                  onTap: () => openUrl(screenshots),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
+
+// ── Screenshots ──────────────────────────────────────────────────────────────
 
 const double _shotAspect = 1419 / 2796;
 
-class _ScreenshotGallery extends StatelessWidget {
+void _openViewer(BuildContext context, List<String> images, int initial) {
+  showDialog(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.85),
+    builder: (ctx) => _ScreenshotViewer(images: images, initial: initial),
+  );
+}
+
+class _ScreenshotViewer extends StatefulWidget {
   final List<String> images;
-  final bool isMobile;
-  const _ScreenshotGallery({required this.images, required this.isMobile});
+  final int initial;
 
-  void _open(BuildContext context, int index) {
-    showDialog(
-      context: context,
-      builder: (_) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(16),
-        child: Stack(
-          alignment: Alignment.topRight,
-          children: [
-            InteractiveViewer(
-              child: Center(child: Image.asset(images[index])),
-            ),
-            IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close, color: Colors.white),
-            ),
-          ],
-        ),
-      ),
+  const _ScreenshotViewer({required this.images, required this.initial});
+
+  @override
+  State<_ScreenshotViewer> createState() => _ScreenshotViewerState();
+}
+
+class _ScreenshotViewerState extends State<_ScreenshotViewer> {
+  late final PageController _pages = PageController(
+    initialPage: widget.initial,
+  );
+  late int _index = widget.initial;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _go(int delta) {
+    final next = (_index + delta).clamp(0, widget.images.length - 1);
+    _pages.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
     );
   }
 
-  Widget _shot(BuildContext context, int i) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () => _open(context, i),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.cardBorder),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Image.asset(images[i], fit: BoxFit.cover),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _arrow(IconData icon, VoidCallback? onTap) => IconButton(
+    onPressed: onTap,
+    iconSize: 28,
+    color: Colors.white,
+    disabledColor: Colors.white24,
+    icon: Icon(icon),
+  );
 
   @override
   Widget build(BuildContext context) {
-    if (isMobile) {
-      // Swipeable horizontal strip on phones.
-      const height = 360.0;
-      return SizedBox(
-        height: height,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: images.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
-          itemBuilder: (ctx, i) => AspectRatio(
-            aspectRatio: _shotAspect,
-            child: _shot(ctx, i),
-          ),
-        ),
-      );
-    }
-    // Desktop/tablet: equal-width row, capped so phones don't get huge.
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 660),
-        child: Row(
-          children: [
-            for (int i = 0; i < images.length; i++) ...[
-              Expanded(
-                child: AspectRatio(
-                  aspectRatio: _shotAspect,
-                  child: _shot(context, i),
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(16),
+      child: Stack(
+        children: [
+          PageView.builder(
+            controller: _pages,
+            itemCount: widget.images.length,
+            onPageChanged: (i) => setState(() => _index = i),
+            itemBuilder: (_, i) => InteractiveViewer(
+              child: Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(widget.images[i]),
                 ),
               ),
-              if (i < images.length - 1) const SizedBox(width: 16),
-            ],
+            ),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton(
+              tooltip: 'Close',
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
+            ),
+          ),
+          if (widget.images.length > 1) ...[
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _arrow(
+                  Icons.chevron_left_rounded,
+                  _index > 0 ? () => _go(-1) : null,
+                ),
+              ),
+            ),
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _arrow(
+                  Icons.chevron_right_rounded,
+                  _index < widget.images.length - 1 ? () => _go(1) : null,
+                ),
+              ),
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Phone extends StatelessWidget {
+  final String image;
+  final double width;
+  final VoidCallback onTap;
+
+  const _Phone({required this.image, required this.width, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.zoomIn,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: width,
+          height: width / _shotAspect,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1D29),
+            borderRadius: BorderRadius.circular(width * 0.15),
+            border: Border.all(color: AppColors.cardBorderStrong),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.5),
+                blurRadius: 30,
+                offset: const Offset(0, 20),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(width * 0.15 - 5),
+            child: Image.asset(image, fit: BoxFit.cover, cacheWidth: 480),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fanned stack of phone screenshots that spreads out on hover.
+class _PhoneFan extends StatefulWidget {
+  final List<String> images;
+  const _PhoneFan({required this.images});
+
+  @override
+  State<_PhoneFan> createState() => _PhoneFanState();
+}
+
+class _PhoneFanState extends State<_PhoneFan> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const phoneW = 170.0;
+    const phoneH = phoneW / _shotAspect;
+    const stageW = 480.0;
+    const stageH = phoneH + 48;
+    final n = widget.images.length;
+    final mid = (n - 1) / 2;
+
+    // Paint outer phones first so the centre one sits on top.
+    final order = List.generate(n, (i) => i)
+      ..sort((a, b) => (b - mid).abs().compareTo((a - mid).abs()));
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: stageW,
+          height: stageH,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 500),
+                    width: _hovered ? 340 : 280,
+                    height: _hovered ? 340 : 280,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.accent.withValues(
+                            alpha: _hovered ? 0.35 : 0.22,
+                          ),
+                          blurRadius: 120,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              for (final i in order)
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 550),
+                  curve: Curves.easeOutCubic,
+                  left:
+                      (stageW - phoneW) / 2 +
+                      (i - mid) * (_hovered ? 158 : 112),
+                  top: (i - mid).abs() < 0.01 ? 0 : (_hovered ? 14 : 30),
+                  child: AnimatedRotation(
+                    duration: const Duration(milliseconds: 550),
+                    curve: Curves.easeOutCubic,
+                    turns: (i - mid) * (_hovered ? 0.008 : 0.025),
+                    child: _Phone(
+                      image: widget.images[i],
+                      width: phoneW,
+                      onTap: () => _openViewer(context, widget.images, i),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Swipeable row of phone screenshots for narrow screens.
+class _PhoneStrip extends StatelessWidget {
+  final List<String> images;
+  const _PhoneStrip({required this.images});
+
+  @override
+  Widget build(BuildContext context) {
+    const phoneW = 160.0;
+    return SizedBox(
+      height: phoneW / _shotAspect + 24,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: images.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
+        itemBuilder: (ctx, i) => _Phone(
+          image: images[i],
+          width: phoneW,
+          onTap: () => _openViewer(ctx, images, i),
         ),
       ),
     );
