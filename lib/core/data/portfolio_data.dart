@@ -13,7 +13,7 @@ class PortfolioData {
 
   // ── Summary ───────────────────────────────────────────────────────────────
   static const String summary =
-      'Results-driven Flutter Developer with 2.5 years of specialized experience '
+      'Results-driven Mobile & Web App Developer with 2.5 years of specialized experience '
       'in Flutter, Dart, and Node.js, building and publishing cross-platform mobile '
       'and web applications using Provider, Riverpod. Overall, 4 years of software '
       'development experience, with hands-on expertise in integrating AI '
@@ -25,7 +25,7 @@ class PortfolioData {
 
   // Short intro used on the hero section.
   static const String heroIntro =
-  'Flutter Developer with 2.5 years of specialized experience in Flutter '
+  'Mobile & Web App Developer with 2.5 years of specialized experience in Flutter '
   'and Node.js, and 4 years of overall software development experience. '
   'I build cross-platform mobile, web, and desktop applications, along with '
   'the Node.js backends and REST APIs behind them. I integrate AI services '
